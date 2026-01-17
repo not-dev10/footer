@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Scroll Animation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: hsl(30 20% 12%);
+      color: hsl(35 30% 90%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: hsl(35 20% 60%);
+      margin-bottom: 3.5rem;
+      text-align: center;
+      max-width: 28rem;
+    }
+
+    /* Paper Scroll Animation Styles - Enhanced */
+    .scroll-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .scroll-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 40px 0;
+      cursor: pointer;
+      user-select: none;
+      perspective: 1000px;
+    }
+
+    /* Wooden Rollers - Enhanced 3D */
+    .scroll-roller {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+      filter: drop-shadow(6px 8px 12px rgba(0, 0, 0, 0.5));
+      transform-style: preserve-3d;
+    }
+
+    .scroll-roller-left {
+      transform: translateX(12px) rotateY(-5deg);
+    }
+
+    .scroll-roller-right {
+      transform: translateX(-12px) rotateY(5deg);
+    }
+
+    .roller-body {
+      width: 32px;
+      height: 200px;
+      background: 
+        radial-gradient(ellipse 120% 100% at 30% 50%, 
+          hsl(35 45% 55%) 0%,
+          hsl(30 40% 40%) 25%,
+          hsl(25 45% 28%) 50%,
+          hsl(22 50% 20%) 75%,
+          hsl(20 55% 15%) 100%
+        );
+      border-radius: 50% / 4%;
+      position: relative;
+      box-shadow:
+        inset -8px 0 12px rgba(0, 0, 0, 0.4),
+        inset 6px 0 8px rgba(255, 220, 180, 0.2),
+        4px 0 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Wood grain texture */
+    .roller-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 3px,
+          rgba(0, 0, 0, 0.08) 3px,
+          rgba(0, 0, 0, 0.08) 4px,
+          transparent 4px,
+          transparent 8px
+        ),
+        repeating-linear-gradient(
+          175deg,
+          transparent 0px,
+          transparent 15px,
+          rgba(139, 90, 43, 0.1) 15px,
+          rgba(139, 90, 43, 0.1) 16px
+        );
+      border-radius: 50% / 4%;
+      pointer-events: none;
+    }
+
+    /* Highlight stripe on roller */
+    .roller-body::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 5%;
+      bottom: 5%;
+      width: 4px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 220, 180, 0.3) 0%,
+        rgba(255, 220, 180, 0.5) 50%,
+        rgba(255, 220, 180, 0.3) 100%
+      );
+      border-radius: 2px;
+      filter: blur(1px);
+    }
+
+    .roller-cap {
+      width: 48px;
+      height: 24px;
+      background: 
+        radial-gradient(ellipse 100% 150% at 40% 30%,
+          hsl(35 40% 55%) 0%,
+          hsl(30 45% 40%) 30%,
+          hsl(25 50% 28%) 60%,
+          hsl(22 55% 18%) 100%
+        );
+      border-radius: 8px;
+      box-shadow: 
+        inset 0 3px 6px rgba(255, 220, 180, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+        inset -4px 0 6px rgba(0, 0, 0, 0.2),
+        0 4px 8px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    /* Cap ring detail */
+    .roller-cap::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        hsl(35 50% 65%) 0%,
+        hsl(40 45% 75%) 50%,
+        hsl(35 50% 65%) 100%
+      );
+      border-radius: 1px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .roller-cap-top::before {
+      bottom: 5px;
+    }
+
+    .roller-cap-bottom::before {
+      top: 5px;
+    }
+
+    .roller-cap-top {
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .roller-cap-bottom {
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+
+    /* Paper Scroll - Matte aged look with torn edges */
+    .scroll-paper {
+      position: relative;
+      height: 220px;
+      background: 
+        radial-gradient(ellipse 120% 80% at 50% 45%, 
+          hsl(40 35% 78%) 0%,
+          hsl(38 30% 72%) 35%,
+          hsl(35 28% 65%) 60%,
+          hsl(32 25% 58%) 100%
+        );
+      overflow: visible;
+      box-shadow: 
+        inset 0 2px 8px rgba(80, 50, 20, 0.2),
+        inset 0 -2px 8px rgba(60, 40, 20, 0.15),
+        0 8px 24px rgba(0, 0, 0, 0.25),
+        0 2px 6px rgba(0, 0, 0, 0.15);
+      clip-path: polygon(
+        0% 0.8%, 2% 0.3%, 4% 1.2%, 6% 0.5%, 8% 0.9%, 10% 0.2%, 12% 1.1%, 14% 0.6%, 
+        16% 0.4%, 18% 1.3%, 20% 0.7%, 22% 0.3%, 24% 1%, 26% 0.5%, 28% 0.8%, 30% 0.2%,
+        32% 1.2%, 34% 0.4%, 36% 0.9%, 38% 0.6%, 40% 0.3%, 42% 1.1%, 44% 0.7%, 46% 0.4%,
+        48% 1%, 50% 0.5%, 52% 0.8%, 54% 0.3%, 56% 1.2%, 58% 0.6%, 60% 0.4%, 62% 0.9%,
+        64% 0.7%, 66% 0.2%, 68% 1.1%, 70% 0.5%, 72% 0.8%, 74% 0.4%, 76% 1%, 78% 0.6%,
+        80% 0.3%, 82% 1.2%, 84% 0.7%, 86% 0.4%, 88% 0.9%, 90% 0.5%, 92% 0.8%, 94% 0.3%,
+        96% 1.1%, 98% 0.6%, 100% 0.4%,
+        
+        100% 99.2%, 98% 99.7%, 96% 98.9%, 94% 99.5%, 92% 99.1%, 90% 99.8%, 88% 98.8%, 86% 99.4%,
+        84% 99.6%, 82% 98.7%, 80% 99.3%, 78% 99.7%, 76% 99%, 74% 99.5%, 72% 99.2%, 70% 99.8%,
+        68% 98.9%, 66% 99.6%, 64% 99.1%, 62% 99.4%, 60% 99.7%, 58% 98.9%, 56% 99.3%, 54% 99.6%,
+        52% 99%, 50% 99.5%, 48% 99.2%, 46% 99.6%, 44% 98.9%, 42% 99.3%, 40% 99.7%, 38% 99.4%,
+        36% 99.8%, 34% 98.8%, 32% 99.6%, 30% 99.5%, 28% 99.2%, 26% 99.5%, 24% 99%, 22% 99.7%,
+        20% 99.3%, 18% 98.7%, 16% 99.6%, 14% 99.4%, 12% 98.9%, 10% 99.8%, 8% 99.1%, 6% 99.5%,
+        4% 98.8%, 2% 99.7%, 0% 99.2%
+      );
+    }
+
+    .scroll-paper.animating {
+      will-change: transform;
+    }
+
+    /* Paper curl effect near rollers */
+    .scroll-paper::before,
+    .scroll-paper::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 35px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .scroll-paper::before {
+      left: 0;
+      background: linear-gradient(
+        90deg,
+        hsl(33 30% 55%) 0%,
+        hsl(36 35% 68%) 30%,
+        hsl(39 40% 78%) 60%,
+        transparent 100%
+      );
+      box-shadow: inset 8px 0 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .scroll-paper::after {
+      right: 0;
+      background: linear-gradient(
+        270deg,
+        hsl(33 30% 55%) 0%,
+        hsl(36 35% 68%) 30%,
+        hsl(39 40% 78%) 60%,
+        transparent 100%
+      );
+      box-shadow: inset -8px 0 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Paper Texture - Matte fibrous look */
+    .paper-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: 
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 2px,
+          rgba(90, 60, 30, 0.02) 2px,
+          rgba(90, 60, 30, 0.02) 3px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 3px,
+          rgba(80, 50, 25, 0.015) 3px,
+          rgba(80, 50, 25, 0.015) 4px
+        );
+    }
+
+    /* Heavy noise grain for rough texture */
+    .paper-texture::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: 0.12;
+      mix-blend-mode: multiply;
+    }
+
+    /* Age spots, foxing, and wear marks */
+    .paper-texture::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 15% 25%, rgba(100, 65, 30, 0.18) 0%, transparent 20%),
+        radial-gradient(circle at 75% 55%, rgba(85, 55, 25, 0.15) 0%, transparent 18%),
+        radial-gradient(circle at 45% 75%, rgba(95, 60, 28, 0.12) 0%, transparent 12%),
+        radial-gradient(circle at 88% 20%, rgba(80, 50, 22, 0.14) 0%, transparent 15%),
+        radial-gradient(circle at 25% 65%, rgba(90, 58, 26, 0.1) 0%, transparent 10%),
+        radial-gradient(circle at 60% 35%, rgba(75, 48, 20, 0.08) 0%, transparent 8%),
+        radial-gradient(ellipse at center, transparent 20%, rgba(70, 45, 18, 0.12) 100%);
+    }
+
+    /* Crease lines */
+    .paper-crease {
+      position: absolute;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(139, 90, 43, 0.1) 45%,
+        rgba(101, 67, 33, 0.15) 50%,
+        rgba(139, 90, 43, 0.1) 55%,
+        transparent 100%
+      );
+      height: 100%;
+      width: 3px;
+      z-index: 2;
+    }
+
+    .paper-crease-1 {
+      left: 30%;
+    }
+
+    .paper-crease-2 {
+      left: 65%;
+    }
+
+    /* Torn/Rough Edges - More pronounced tearing */
+    .paper-edge {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 40px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .paper-edge-left {
+      left: -5px;
+      background: linear-gradient(
+        90deg,
+        hsl(32 22% 45%) 0%,
+        hsl(34 24% 52%) 20%,
+        hsl(36 26% 60%) 40%,
+        hsl(38 28% 68%) 60%,
+        transparent 100%
+      );
+      mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 228' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0 Q32 3 35 10 Q28 12 33 18 Q25 22 31 28 Q20 32 28 38 Q18 42 26 48 Q15 52 24 58 Q12 62 22 68 Q10 72 20 78 Q8 82 18 88 Q6 92 16 98 Q8 102 18 108 Q10 112 20 118 Q8 122 18 128 Q10 132 22 138 Q12 142 22 148 Q10 152 20 158 Q8 162 18 168 Q6 172 16 178 Q8 182 18 188 Q10 192 20 198 Q8 202 18 208 Q10 212 22 218 Q15 222 40 228 L0 228 L0 0 Z' fill='black'/%3E%3C/svg%3E");
+      mask-size: 40px 100%;
+      filter: drop-shadow(3px 0 2px rgba(60, 40, 20, 0.2));
+    }
+
+    .paper-edge-right {
+      right: -5px;
+      background: linear-gradient(
+        270deg,
+        hsl(32 22% 45%) 0%,
+        hsl(34 24% 52%) 20%,
+        hsl(36 26% 60%) 40%,
+        hsl(38 28% 68%) 60%,
+        transparent 100%
+      );
+      mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 228' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0 Q8 3 5 10 Q12 12 7 18 Q15 22 9 28 Q20 32 12 38 Q22 42 14 48 Q25 52 16 58 Q28 62 18 68 Q30 72 20 78 Q32 82 22 88 Q34 92 24 98 Q32 102 22 108 Q30 112 20 118 Q32 122 22 128 Q30 132 18 138 Q28 142 18 148 Q30 152 20 158 Q32 162 22 168 Q34 172 24 178 Q32 182 22 188 Q30 192 20 198 Q32 202 22 208 Q30 212 18 218 Q25 222 0 228 L40 228 L40 0 Z' fill='black'/%3E%3C/svg%3E");
+      mask-size: 40px 100%;
+      filter: drop-shadow(-3px 0 2px rgba(60, 40, 20, 0.2));
+    }
+
+    /* Extra rough fibers on edges */
+    .paper-edge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 228' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.2 0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fiber)'/%3E%3C/svg%3E");
+      opacity: 0.15;
+      mix-blend-mode: multiply;
+    }
+
+    /* Content */
+    .scroll-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 35px 60px;
+      z-index: 4;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .scroll-paper.unrolled .scroll-content {
+      visibility: visible;
+    }
+
+    .default-content {
+      text-align: center;
+    }
+
+    .scroll-title {
+      font-family: 'Georgia', serif;
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: hsl(22 55% 22%);
+      margin-bottom: 14px;
+      text-shadow: 
+        1px 1px 0 rgba(255, 255, 255, 0.4),
+        -1px -1px 0 rgba(0, 0, 0, 0.05);
+      letter-spacing: 0.02em;
+      position: relative;
+      display: inline-block;
+    }
+
+    .scroll-title::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 80%;
+      background: hsl(22 55% 22%);
+      opacity: 0;
+    }
+
+    .scroll-title.typing::after {
+      opacity: 1;
+      animation: inkBlink 0.8s ease-in-out infinite;
+    }
+
+    @keyframes inkBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .scroll-text {
+      font-family: 'Georgia', serif;
+      font-size: 1.0625rem;
+      color: hsl(20 50% 20%);
+      line-height: 1.7;
+      font-style: italic;
+      max-width: 400px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+      position: relative;
+      display: inline-block;
+    }
+
+    .scroll-text::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: 0.3em;
+      width: 2px;
+      height: 1.2em;
+      background: hsl(20 50% 20%);
+      opacity: 0;
+    }
+
+    .scroll-text.typing::after {
+      opacity: 1;
+      animation: inkBlink 0.8s ease-in-out infinite;
+    }
+
+    /* Decorative border on content */
+    .scroll-content-inner {
+      position: relative;
+      padding: 20px 30px;
+    }
+
+    .scroll-content-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(139, 90, 43, 0.2);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Subtle idle animation on rollers */
+    .scroll-roller {
+      transition: transform 0.3s ease;
+    }
+
+    .scroll-container:hover .scroll-roller-left {
+      transform: translateX(10px) rotateY(-8deg);
+    }
+
+    .scroll-container:hover .scroll-roller-right {
+      transform: translateX(-10px) rotateY(8deg);
+    }
+
+    /* Click feedback */
+    .scroll-container:active .scroll-roller {
+      transform: scale(0.98);
+    }
+
+    /* Subtle lift on hover */
+    .scroll-container:hover .scroll-paper {
+      box-shadow: 
+        inset 0 2px 8px rgba(80, 50, 20, 0.2),
+        inset 0 -2px 8px rgba(60, 40, 20, 0.15),
+        0 12px 32px rgba(0, 0, 0, 0.3),
+        0 4px 10px rgba(0, 0, 0, 0.18);
+      transition: box-shadow 0.4s ease;
+    }
+
+    /* Toggle Button */
+    .scroll-toggle-button {
+      padding: 12px 32px;
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: hsl(22 55% 22%);
+      background: linear-gradient(180deg,
+        hsl(40 35% 78%) 0%,
+        hsl(35 28% 65%) 100%
+      );
+      border: 2px solid hsl(32 25% 48%);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.15),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .scroll-toggle-button:hover:not(:disabled) {
+      background: linear-gradient(180deg,
+        hsl(40 40% 82%) 0%,
+        hsl(35 33% 70%) 100%
+      );
+      box-shadow: 
+        0 6px 16px rgba(0, 0, 0, 0.2),
+        inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .scroll-toggle-button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.15),
+        inset 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .scroll-toggle-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .footer-text {
+      color: hsl(35 20% 60%);
+      margin-top: 3.5rem;
+      font-size: 0.875rem;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+
+    .footer-text:hover {
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .scroll-title {
+        font-size: 1.375rem;
+      }
+      
+      .scroll-text {
+        font-size: 0.9375rem;
+      }
+      
+      .scroll-content {
+        padding: 25px 45px;
+      }
+      
+      .roller-body {
+        height: 170px;
+        width: 28px;
+      }
+      
+      .roller-cap {
+        width: 42px;
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Paper Scroll Animation</h1>
+  <p class="subtitle">Watch the ancient scroll unfurl its secrets</p>
+  
+  <div class="scroll-wrapper">
+    <div class="scroll-container" id="scrollContainer">
+      <!-- Left Wooden Roller -->
+      <div class="scroll-roller scroll-roller-left">
+        <div class="roller-cap roller-cap-top"></div>
+        <div class="roller-body"></div>
+        <div class="roller-cap roller-cap-bottom"></div>
+      </div>
+
+      <!-- Paper Container -->
+      <div class="scroll-paper" id="scrollPaper">
+        <!-- Paper texture overlay -->
+        <div class="paper-texture"></div>
+        
+        <!-- Crease lines -->
+        <div class="paper-crease paper-crease-1"></div>
+        <div class="paper-crease paper-crease-2"></div>
+        
+        <!-- Torn edges -->
+        <div class="paper-edge paper-edge-left"></div>
+        <div class="paper-edge paper-edge-right"></div>
+        
+        <!-- Content -->
+        <div class="scroll-content" id="scrollContent">
+          <div class="scroll-content-inner">
+            <h2 class="scroll-title" id="scrollTitle"></h2>
+            <p class="scroll-text" id="scrollText"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Wooden Roller -->
+      <div class="scroll-roller scroll-roller-right">
+        <div class="roller-cap roller-cap-top"></div>
+        <div class="roller-body"></div>
+        <div class="roller-cap roller-cap-bottom"></div>
+      </div>
+    </div>
+
+    <!-- Toggle Button -->
+    <button class="scroll-toggle-button" id="toggleButton">Open Scroll</button>
+  </div>
+
+  <p class="footer-text">Click the scroll to replay</p>
+
+  <script>
+    // Easing function
+    function easeOutSine(x) {
+      return Math.sin((x * Math.PI) / 2);
+    }
+
+    // State
+    let isUnrolled = false;
+    let isAnimating = false;
+    let canClick = true;
+    let animationProgress = 0;
+    let animationRef = null;
+    let startTime = null;
+    let closeAnimationRef = null;
+    let closeStartTime = null;
+    let typingTimeout = null;
+
+    const duration = 1750;
+    const scrollPaper = document.getElementById('scrollPaper');
+    const scrollContent = document.getElementById('scrollContent');
+    const scrollContainer = document.getElementById('scrollContainer');
+    const toggleButton = document.getElementById('toggleButton');
+    const scrollTitle = document.getElementById('scrollTitle');
+    const scrollText = document.getElementById('scrollText');
+
+    const titleText = "Greetings, Traveler";
+    const bodyText = "You have discovered the sacred scroll of knowledge. May its wisdom guide your journey through the ages.";
+
+    // Typing effect with handwriting feel
+    function typeText(element, text, callback) {
+      let index = 0;
+      element.textContent = '';
+      element.classList.add('typing');
+      
+      function typeNextChar() {
+        if (index < text.length) {
+          const char = text.charAt(index);
+          element.textContent += char;
+          index++;
+          
+          // Variable speed for realistic handwriting
+          let delay;
+          if (char === ' ') {
+            delay = 80; // Faster for spaces
+          } else if (char === ',' || char === '.') {
+            delay = 300; // Pause at punctuation
+          } else if (char === char.toUpperCase() && char !== char.toLowerCase()) {
+            delay = 100 + Math.random() * 50; // Slightly slower for capitals
+          } else {
+            delay = 60 + Math.random() * 40; // Variable speed for letters
+          }
+          
+          typingTimeout = setTimeout(typeNextChar, delay);
+        } else {
+          element.classList.remove('typing');
+          if (callback) callback();
+        }
+      }
+      
+      typeNextChar();
+    }
+
+    function startTyping() {
+      // Clear any existing typing
+      if (typingTimeout) clearTimeout(typingTimeout);
+      
+      scrollTitle.textContent = '';
+      scrollText.textContent = '';
+      scrollTitle.classList.remove('typing');
+      scrollText.classList.remove('typing');
+      
+      // Start typing title after scroll is 40% open
+      typeText(scrollTitle, titleText, () => {
+        // Small pause before starting body text
+        typingTimeout = setTimeout(() => {
+          typeText(scrollText, bodyText);
+        }, 400);
+      });
+    }
+
+    function stopTyping() {
+      if (typingTimeout) clearTimeout(typingTimeout);
+      scrollTitle.textContent = '';
+      scrollText.textContent = '';
+      scrollTitle.classList.remove('typing');
+      scrollText.classList.remove('typing');
+    }
+
+    // Update visuals
+    function updateScroll() {
+      const paperWidth = isUnrolled ? 520 * animationProgress : 0;
+      const paperOpacity = isUnrolled ? animationProgress : 0;
+
+      scrollPaper.style.width = `${paperWidth}px`;
+      scrollPaper.style.opacity = paperOpacity;
+      scrollPaper.style.transition = 'none';
+      
+      // Clear text when closing
+      if (!isUnrolled || animationProgress < 0.4) {
+        scrollTitle.textContent = '';
+        scrollText.textContent = '';
+        scrollTitle.classList.remove('typing');
+        scrollText.classList.remove('typing');
+      }
+      
+      // Start typing when scroll is 40% open
+      if (isUnrolled && animationProgress >= 0.4 && scrollTitle.textContent === '' && !scrollTitle.classList.contains('typing')) {
+        startTyping();
+      }
+    }
+
+    // Open animation
+    function animate(timestamp) {
+      if (!startTime) {
+        startTime = timestamp;
+      }
+
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easedProgress = easeOutSine(progress);
+      
+      animationProgress = easedProgress;
+      updateScroll();
+
+      if (progress < 1) {
+        animationRef = requestAnimationFrame(animate);
+      } else {
+        isAnimating = false;
+        startTime = null;
+        scrollPaper.classList.remove('animating');
+      }
+    }
+
+    // Close animation
+    function animateClose(timestamp) {
+      if (!closeStartTime) {
+        closeStartTime = timestamp;
+      }
+
+      const elapsed = timestamp - closeStartTime;
+      const progress = Math.min(elapsed / 1000, 1);
+      const easedProgress = easeOutSine(progress);
+      
+      animationProgress = 1 - easedProgress;
+      updateScroll();
+
+      if (progress < 1) {
+        closeAnimationRef = requestAnimationFrame(animateClose);
+      } else {
+        animationProgress = 0;
+        closeStartTime = null;
+        updateScroll();
+      }
+    }
+
+    // Replay handler
+    function handleReplay() {
+      if (isUnrolled && canClick) {
+        canClick = false;
+        stopTyping();
+        closeStartTime = null;
+        closeAnimationRef = requestAnimationFrame(animateClose);
+        
+        setTimeout(() => {
+          isUnrolled = false;
+          scrollPaper.classList.remove('unrolled');
+          isAnimating = true;
+          scrollPaper.classList.add('animating');
+          startTime = null;
+          animationRef = requestAnimationFrame(animate);
+          isUnrolled = true;
+          scrollPaper.classList.add('unrolled');
+          setTimeout(() => {
+            canClick = true;
+          }, duration + 1000);
+        }, 1000);
+      }
+    }
+
+    // Toggle handler
+    function handleToggle() {
+      if (!canClick) return;
+
+      if (isUnrolled) {
+        // Close the scroll
+        canClick = false;
+        toggleButton.disabled = true;
+        stopTyping();
+        closeStartTime = null;
+        closeAnimationRef = requestAnimationFrame(animateClose);
+        
+        setTimeout(() => {
+          isUnrolled = false;
+          scrollPaper.classList.remove('unrolled');
+          canClick = true;
+          toggleButton.disabled = false;
+          toggleButton.textContent = 'Open Scroll';
+        }, 1000);
+      } else {
+        // Open the scroll
+        canClick = false;
+        toggleButton.disabled = true;
+        isAnimating = true;
+        scrollPaper.classList.add('animating');
+        isUnrolled = true;
+        scrollPaper.classList.add('unrolled');
+        startTime = null;
+        animationRef = requestAnimationFrame(animate);
+        setTimeout(() => {
+          canClick = true;
+          toggleButton.disabled = false;
+          toggleButton.textContent = 'Close Scroll';
+        }, duration);
+      }
+    }
+
+    // Auto-play on load
+    setTimeout(() => {
+      isAnimating = true;
+      scrollPaper.classList.add('animating');
+      isUnrolled = true;
+      scrollPaper.classList.add('unrolled');
+      startTime = null;
+      animationRef = requestAnimationFrame(animate);
+      toggleButton.textContent = 'Close Scroll';
+    }, 600);
+
+    // Event listeners
+    scrollContainer.addEventListener('click', handleReplay);
+    toggleButton.addEventListener('click', handleToggle);
+  </script>
+</body>
+</html>
